@@ -18,7 +18,6 @@ import Products from "./pages/Products";
 import Promotions from "./pages/Promotions";
 import RefundDetails from "./pages/RefundDetails";
 import Refunds from "./pages/Refunds";
-import Register from "./pages/Register";
 import { useAdmin } from "./store/AdminContext";
 
 function ProtectedLayout() {
@@ -44,7 +43,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
+      <Route path="/register" element={<Navigate to="/login" replace />} />
       <Route element={<ProtectedLayout />}>
         <Route index element={<Home />} />
         <Route path="checkouts" element={<Checkouts />} />

@@ -219,7 +219,6 @@ async function start() {
         "JWT_REFRESH_SECRET",
         "ADMIN_JWT_SECRET",
         "ADMIN_JWT_REFRESH_SECRET",
-        "ADMIN_REGISTRATION_KEY",
         "CLIENT_URL",
     ]) {
         if (!process.env[key]) {
@@ -253,12 +252,6 @@ async function start() {
     if (new Set(jwtSecrets).size !== jwtSecrets.length) {
         throw new Error(
             "Customer and administrator JWT secrets must all differ."
-        );
-    }
-
-    if (process.env.ADMIN_REGISTRATION_KEY.length < 32) {
-        throw new Error(
-            "ADMIN_REGISTRATION_KEY must contain at least 32 characters."
         );
     }
 

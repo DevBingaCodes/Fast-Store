@@ -40,22 +40,6 @@ export default function AdminProvider({ children }) {
     return () => window.removeEventListener("admin-session-expired", expire);
   }, []);
 
-  const login = useCallback(async (credentials) => {
-    const { data } = await publicApi.post("/admin/auth/login", credentials);
-
-    try {
-      const session = await publicApi.get("/admin/auth/check-session");
-      markAdminSessionActive();
-      setAdmin(session.data.administrator);
-      return data;
-    } catch {
-      markAdminSessionInactive();
-      throw new Error(
-        "Sign-in succeeded, but the browser did not retain the administrator session cookie. Redeploy the updated API and verify its cookie settings.",
-      );
-    }
-  }, []);
-
   const logout = useCallback(async () => {
     try {
       await adminApi.post("/admin/auth/logout");
@@ -68,8 +52,8 @@ export default function AdminProvider({ children }) {
   }, [notify]);
 
   const value = useMemo(
-    () => ({ admin, checkingSession, login, logout, notify }),
-    [admin, checkingSession, login, logout, notify],
+    () => ({ admin, checkingSession, logout, notify }),
+    [admin, checkingSession, logout, notify],
   );
 
   return (

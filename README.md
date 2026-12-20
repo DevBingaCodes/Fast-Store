@@ -2,7 +2,7 @@
 
 ## Configuration and startup
 
-Copy `.env.example` to `.env` only for a new installation. Existing `.env` files should be updated rather than overwritten. Set distinct random values for `JWT_SECRET`, `JWT_REFRESH_SECRET`, `ADMIN_JWT_SECRET`, and `ADMIN_JWT_REFRESH_SECRET` (at least 32 characters each). Set a private `ADMIN_REGISTRATION_KEY` of at least 32 characters, plus `MONGO_URI` and `CLIENT_URL`. `CORS_ORIGINS` is an optional comma-separated allowlist, and `ADMIN_CLIENT_URL` can declare the administrator frontend explicitly. Vite at localhost:5173 is supported.
+Copy `.env.example` to `.env` only for a new installation. Existing `.env` files should be updated rather than overwritten. Set distinct random values for `JWT_SECRET`, `JWT_REFRESH_SECRET`, `ADMIN_JWT_SECRET`, and `ADMIN_JWT_REFRESH_SECRET` (at least 32 characters each), plus `MONGO_URI` and `CLIENT_URL`. `CORS_ORIGINS` is an optional comma-separated allowlist, and `ADMIN_CLIENT_URL` can declare the administrator frontend explicitly. Vite at localhost:5173 is supported.
 
 `npm start` loads backend/.env exactly once, validates required variables, connects to MongoDB, then listens on PORT (default 5500). `npm run dev` uses nodemon. Optional Stripe, mail and SMS credentials are checked when their features are used. `/health/live` checks the process and `/health/ready` checks MongoDB connectivity. Prometheus can scrape `/metrics` for Node.js process metrics and HTTP request totals and durations; restrict access to this endpoint to your monitoring network.
 
@@ -15,8 +15,7 @@ Copy `.env.example` to `.env` only for a new installation. Existing `.env` files
 
 Administrator authentication is completely separate:
 
-- POST `/api/admin/auth/register`: accepts the normal registration fields and requires the private `X-Admin-Registration-Key` header. It creates an unverified Admin and sends the usual verification email. Do not place this key in frontend code.
-- POST `/api/admin/auth/login`: accepts `{ email, password }` and sets `adminAccessToken` and `adminRefreshToken` cookies.
+- Administrator password and registration-key sign-in endpoints have been removed. Admin session refresh, logout, and session checks remain for the next sign-in implementation.
 - POST `/api/admin/auth/refresh`: rotates the administrator refresh token.
 - POST `/api/admin/auth/logout`: revokes only the administrator session.
 - GET `/api/admin/auth/check-session`: validates the administrator cookie and current database role.
@@ -24,7 +23,7 @@ Administrator authentication is completely separate:
 
 Use `credentials: "include"` or Axios `withCredentials: true`. Production cookies require HTTPS. Keep the frontend origin in the API CORS allowlist. There is one active session per account; a new login revokes the previous session. Legacy storeSession cookies no longer authenticate.
 
-Customer is the default role. Customer login accepts only Customer accounts, and management routes accept only the separate administrator session. Administrator registration requires the server-side registration key. Rotate or remove that key after controlled onboarding; never send it from a public browser application.
+Customer is the default role. Customer login accepts only Customer accounts, and management routes accept only the separate administrator session. Administrator password and registration-key onboarding have been removed; administrator sign-in is temporarily unavailable while its replacement is designed.
 
 ## Shopping API changes
 
